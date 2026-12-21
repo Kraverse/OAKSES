@@ -2,6 +2,7 @@
 
 import { Command } from "commander";
 import { runInfo } from "./commands/info.js";
+import { runEvaluation } from "./commands/evaluate.js";
 import { runMetadata } from "./commands/metadata.js";
 import { runRecommendation } from "./commands/recommend.js";
 import { runSearch } from "./commands/search.js";
@@ -115,6 +116,40 @@ program
       console.log(`Checked: ${data.checkedAt}`);
     } catch (error) {
       console.error(error instanceof Error ? error.message : "Unable to fetch GitHub metadata.");
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command("evaluate")
+  .description("Rank task matches using live GitHub popularity, maintenance, and trust signals.")
+  .argument("<task>", "Describe what you want to build")
+  .option("--json", "Print machine-readable JSON")
+  .action(async (task: string, options: { json?: boolean }) => {
+    try {
+      const result = await runEvaluation(task);
+      if (options.json) {
+        console.log(JSON.stringify(result, null, 2));
+        return;
+      }
+
+      console.log("\\nOAKSES — Ranked recommendations");
+      console.log("===============================");
+      console.log(`Task: ${result.task}\\n`);
+      if (result.recommendations.length === 0) {
+        console.log("No registry matches found.");
+        return;
+      }
+
+      for (const [index, item] of result.recommendations.entries()) {
+        console.log(`${index + 1}. ${item.entry.name} — ${item.total === null ? "Score unavailable" : item.total + "/100"}`);
+        console.log(`   Relevance: ${item.relevance} | Popularity: ${item.popularity ?? "Unknown"} | Maintenance: ${item.maintenance ?? "Unknown"} | Docs/license: ${item.documentation ?? "Unknown"}`);
+        console.log(`   Trust: ${item.trust.status}; ${item.trust.warnings.join("; ")}`);
+        if (item.metadataError) console.log(`   Metadata: ${item.metadataError}`);
+        console.log(`   Repository: ${item.entry.repository}\\n`);
+      }
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : "Unable to evaluate recommendations.");
       process.exitCode = 1;
     }
   });
