@@ -1,0 +1,39 @@
+{
+  "name": "oakses",
+  "version": "0.1.0",
+  "description": "Intelligent CLI and MCP server for discovering and recommending MCP servers and AI skills.",
+  "type": "module",
+  "bin": {
+    "oakses": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "mcp",
+    "cli",
+    "ai-skills",
+    "developer-tools",
+    "tool-discovery"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^14.0.2",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16"
+  }
+}
