@@ -142,3 +142,23 @@ npm run dev -- install context7
 Use `--scope user` for the user-level config (`~/.claude.json`); project scope writes `.mcp.json` in the current directory. Existing settings and MCP servers are preserved. Name collisions and invalid JSON are refused. Existing files are backed up before an atomic replacement. `--yes` skips the interactive prompt and should be used only when the change is already reviewed.
 
 Currently supported launch configurations: Context7 and Playwright MCP. Other entries require manual setup. OAKSES does not install packages, run repository code, collect credentials, or install skills.
+
+
+## MCP server
+
+OAKSES also runs as a local stdio MCP server for compatible clients such as Claude Code:
+
+```bash
+npm install -g oakses
+oakses-mcp
+```
+
+Or configure a client to launch it with `npx -y oakses-mcp` only after the package is published. For local development, use `node dist/mcp.js` after `npm run build`.
+
+Available MCP tools:
+
+- `recommend_tools(task)` — analyze a task and return ranked recommendations.
+- `search_registry(query)` — search the local curated registry.
+- `get_registry_entry(id)` — retrieve one entry by exact ID.
+
+The server uses stdio; do not print logs to stdout in MCP mode. Set `GROQ_API_KEY` in the MCP client's environment to enable Groq task analysis. Without it, local fallback is used. Recommendations are advisory: OAKSES does not install, authorize, or execute recommended third-party servers.

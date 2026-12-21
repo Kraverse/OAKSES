@@ -16,3 +16,6 @@ export { analyzeTask, analyzeTaskFallback } from "./analyzer/task-analyzer.js";
 export type { TaskAnalysis, AnalysisProvider } from "./analyzer/task-analyzer.js";
 export { getClaudeMcpConfig, getClaudeConfigPath, mergeClaudeConfig } from "./config/claude-code.js";
 export type { ClaudeMcpConfig } from "./config/claude-code.js";
+
+export { createOaksesMcpServer, startOaksesMcpServer } from "./mcp/server.js";
+export { recommendTools, searchRegistry as searchRegistryTool, getRegistryEntry as getRegistryEntryTool } from "./mcp/tools.js";

@@ -4,7 +4,8 @@
   "description": "Intelligent CLI and MCP server for discovering and recommending MCP servers and AI skills.",
   "type": "module",
   "bin": {
-    "oakses": "./dist/cli.js"
+    "oakses": "./dist/cli.js",
+    "oakses-mcp": "./dist/mcp.js"
   },
   "files": [
     "dist",
@@ -28,7 +29,8 @@
   "license": "MIT",
   "dependencies": {
     "commander": "^14.0.2",
-    "zod": "^4.1.13"
+    "zod": "^4.1.13",
+    "@modelcontextprotocol/sdk": "^1.20.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.4",
