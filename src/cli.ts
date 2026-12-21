@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 
 import { Command } from "commander";
+import { runInfo } from "./commands/info.js";
+import { runMetadata } from "./commands/metadata.js";
 import { runRecommendation } from "./commands/recommend.js";
+import { runSearch } from "./commands/search.js";
 
 const program = new Command();
 
@@ -23,11 +26,97 @@ program
       return;
     }
 
-    console.log("\nOAKSES — Developer Tool Discovery");
-    console.log("=================================");
+    console.log("\nOAKSES — Recommendations");
+    console.log("========================");
     console.log(`Task: ${result.task}\n`);
-    console.log("Task analysis and registry matching are being developed.");
-    console.log("No recommendations are available yet.\n");
+
+    if (result.recommendations.length === 0) {
+      console.log("No registry matches found. Try a more specific task or search term.");
+      return;
+    }
+
+    for (const [index, item] of result.recommendations.entries()) {
+      console.log(`${index + 1}. ${item.name} [${item.kind}]`);
+      console.log(`   ${item.description}`);
+      console.log(`   Matched: ${item.matchedTerms.join(", ")}`);
+      console.log(`   Repository: ${item.repository}\n`);
+    }
+  });
+
+program
+  .command("search")
+  .description("Search the local MCP server and skill registry.")
+  .argument("<query>", "Keywords to search for")
+  .option("--json", "Print machine-readable JSON")
+  .action((query: string, options: { json?: boolean }) => {
+    const result = runSearch(query);
+
+    if (options.json) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    console.log(`\nRegistry search: ${result.query}\n`);
+    if (result.results.length === 0) {
+      console.log("No matches found.");
+      return;
+    }
+
+    for (const match of result.results) {
+      console.log(`- ${match.entry.name} [${match.entry.kind}] — score ${match.score}`);
+      console.log(`  ${match.entry.repository}`);
+    }
+  });
+
+program
+  .command("info")
+  .description("Show details for a registry entry.")
+  .argument("<id>", "Registry entry ID")
+  .option("--json", "Print machine-readable JSON")
+  .action((id: string, options: { json?: boolean }) => {
+    const result = runInfo(id);
+    if (options.json) {
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    console.log(`\n${result.name}`);
+    console.log("=".repeat(result.name.length));
+    console.log(`Type: ${result.kind}`);
+    console.log(`Description: ${result.description}`);
+    console.log(`Categories: ${result.categories.join(", ")}`);
+    console.log(`Repository: ${result.repository}`);
+  });
+
+program
+  .command("metadata")
+  .description("Fetch live GitHub metadata for a registry entry.")
+  .argument("<id>", "Registry entry ID")
+  .option("--json", "Print machine-readable JSON")
+  .action(async (id: string, options: { json?: boolean }) => {
+    try {
+      const result = await runMetadata(id);
+      if (options.json) {
+        console.log(JSON.stringify(result, null, 2));
+        return;
+      }
+
+      const data = result.github;
+      console.log(`\n${result.entry.name} — GitHub metadata`);
+      console.log("=".repeat(result.entry.name.length + 21));
+      console.log(`Repository: ${data.fullName}`);
+      console.log(`Stars: ${data.stars.toLocaleString()}`);
+      console.log(`Forks: ${data.forks.toLocaleString()}`);
+      console.log(`Open issues: ${data.openIssues.toLocaleString()}`);
+      console.log(`Lifetime average stars/month: ${data.starsPerMonth}`);
+      console.log(`Last push: ${data.lastPushAt}`);
+      console.log(`License: ${data.license ?? "Unknown"}`);
+      console.log(`Archived: ${data.archived ? "Yes" : "No"}`);
+      console.log(`Checked: ${data.checkedAt}`);
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : "Unable to fetch GitHub metadata.");
+      process.exitCode = 1;
+    }
   });
 
 program.parse();
