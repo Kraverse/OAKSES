@@ -40,6 +40,7 @@ npm run dev -- recommend "Build a RAG chatbot" --json
 | `oakses search "<query>"` | Search registry entries |
 | `oakses recommend "<task>"` | Get up to three task matches |
 | `oakses info "<id>"` | Inspect one registry entry |
+| `oakses metadata "<id>"` | Fetch live GitHub repository metadata |
 | Add `--json` | Print JSON output |
 
 When developing locally, use `npm run dev --` before the command.
@@ -52,8 +53,12 @@ src/
   index.ts
   commands/
     info.ts
+    metadata.ts
     recommend.ts
     search.ts
+  github/
+    repository.ts
+    types.ts
   registry/
     entries.ts
     search.ts
@@ -62,7 +67,7 @@ tests/
   recommend.test.ts
 ```
 
-## Discovery design
+## GitHub metadata\n\nThe `metadata` command fetches live public repository data from the GitHub REST API. It reports stars, forks, open issues, last push, license, archive status, and a lifetime-average stars/month estimate. This estimate is not recent growth and should not be treated as a popularity trend. Unavailable license metadata is shown as Unknown. Requests use the unauthenticated public API, so GitHub rate limits apply.\n\n## Discovery design
 
 The seed registry is curated and stores repository links, categories, and search tags. Keyword matching is deterministic and works offline. Popularity and maintenance scores are deliberately not hardcoded; a later phase will retrieve repository metadata from GitHub.
 
@@ -80,7 +85,7 @@ The seed registry is curated and stores repository links, categories, and search
 - [x] Curated MCP server and AI skill registry
 - [x] Offline keyword search and recommendation
 - [x] Search and info commands
-- [ ] GitHub metadata collection
+- [x] GitHub metadata collection (on-demand public API lookup)
 - [ ] Relevance, popularity, maintenance, and trust scoring
 - [ ] Groq task analysis and offline fallback
 - [ ] Safe Claude Code configuration generator and installer

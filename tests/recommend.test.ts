@@ -22,3 +22,28 @@ describe("runRecommendation", () => {
     expect(() => runRecommendation("   ")).toThrow("Task description cannot be empty.");
   });
 });
+
+import { calculateStarsPerMonth, parseGitHubRepositoryUrl } from "../src/github/repository.js";
+
+describe("GitHub repository helpers", () => {
+  it("parses a standard GitHub repository URL", () => {
+    expect(parseGitHubRepositoryUrl("https://github.com/owner/project")).toEqual({
+      owner: "owner",
+      repo: "project",
+    });
+  });
+
+  it("accepts a .git suffix", () => {
+    expect(parseGitHubRepositoryUrl("https://github.com/owner/project.git").repo).toBe("project");
+  });
+
+  it("rejects non-GitHub hosts", () => {
+    expect(() => parseGitHubRepositoryUrl("https://example.com/owner/project")).toThrow(
+      "Only github.com repository URLs are supported.",
+    );
+  });
+
+  it("calculates a non-negative lifetime average", () => {
+    expect(calculateStarsPerMonth(120, "2025-12-21T00:00:00.000Z", new Date("2026-12-21T00:00:00.000Z"))).toBe(10);
+  });
+});
