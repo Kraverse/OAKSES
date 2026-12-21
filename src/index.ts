@@ -12,3 +12,5 @@ export { runEvaluation } from "./commands/evaluate.js";
 export type { EvaluationResult } from "./commands/evaluate.js";
 export { assessTrust, scoreMaintenance, scoreMatch, scorePopularity } from "./ranking/scoring.js";
 export type { RankedMatch, TrustAssessment } from "./ranking/scoring.js";
+export { analyzeTask, analyzeTaskFallback } from "./analyzer/task-analyzer.js";
+export type { TaskAnalysis, AnalysisProvider } from "./analyzer/task-analyzer.js";
