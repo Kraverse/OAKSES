@@ -43,6 +43,10 @@ npm run dev -- evaluate "Build a RAG chatbot" --json
 | `oakses evaluate "<task>"` | Rank matches using live GitHub signals |
 | `oakses info "<id>"` | Inspect one registry entry |
 | `oakses metadata "<id>"` | Fetch GitHub metadata |
+| `oakses install "<id>" --dry-run` | Preview Claude Code config changes |
+| `oakses-mcp` | Start the local MCP server |
+| `oakses install "<id>" --dry-run` | Preview safe Claude Code config changes |
+| `oakses-mcp` | Start the local MCP server |
 | Add `--json` | Print JSON output |
 
 During local development, prefix commands with `npm run dev --`.
@@ -111,8 +115,9 @@ npm test
 - [x] Relevance, popularity, maintenance, and trust scoring
 - [x] Groq task analysis and offline fallback
 - [x] Safe Claude Code configuration generator and installer
-- [ ] MCP server interface
-- [ ] Benchmark, documentation, and npm release
+- [x] MCP server interface
+- [x] Discovery benchmark and CI/release workflows
+- [ ] npm publication (requires npm trusted-publisher setup and release tag)
 
 ## Contributing
 
@@ -153,7 +158,7 @@ npm install -g oakses
 oakses-mcp
 ```
 
-Or configure a client to launch it with `npx -y oakses-mcp` only after the package is published. For local development, use `node dist/mcp.js` after `npm run build`.
+For a client configuration without a global install, use package `oakses` and executable `oakses-mcp` (for example: `npx -y --package oakses oakses-mcp`). For local development, use `node dist/mcp.js` after `npm run build`.
 
 Available MCP tools:
 
@@ -162,3 +167,18 @@ Available MCP tools:
 - `get_registry_entry(id)` — retrieve one entry by exact ID.
 
 The server uses stdio; do not print logs to stdout in MCP mode. Set `GROQ_API_KEY` in the MCP client's environment to enable Groq task analysis. Without it, local fallback is used. Recommendations are advisory: OAKSES does not install, authorize, or execute recommended third-party servers.
+
+
+## Discovery benchmark
+
+Run the offline curated benchmark:
+
+```bash
+npm run benchmark
+```
+
+It reports top-1 accuracy, recall@3, mean reciprocal rank (MRR), and average local lookup latency over the checked-in task set. It does not call Groq or GitHub. This is a small regression benchmark for the seed registry, not a claim of broad real-world accuracy. Add representative tasks and expected registry IDs when expanding the catalogue.
+
+## CI and npm release
+
+GitHub Actions runs tests, TypeScript build, and the offline benchmark on pushes and pull requests to `main` (Node.js 20 and 22). The npm workflow runs on version tags (`v*`) and publishes with provenance. Before tagging a release, configure npm trusted publishing for this GitHub repository/workflow and verify that the `oakses` package name is available. The package has not been published by this repository workflow yet.

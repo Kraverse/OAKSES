@@ -17,7 +17,9 @@
     "build": "tsc",
     "start": "node dist/cli.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "benchmark": "tsx benchmarks/run.ts",
+    "prepublishOnly": "npm test && npm run build"
   },
   "keywords": [
     "mcp",
