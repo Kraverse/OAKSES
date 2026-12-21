@@ -36,7 +36,7 @@ program
       return;
     }
 
-    for (const [index, item] of result.recommendations.entries()) {
+    console.log(`Analysis provider: ${result.analysisProvider}`);\n      console.log(`Categories: ${result.analysis.categories.join(", ") || "None"}`);\n      console.log(`Keywords: ${result.analysis.keywords.join(", ")}\\n`);\n\n      for (const [index, item] of result.recommendations.entries()) {
       console.log(`${index + 1}. ${item.name} [${item.kind}]`);
       console.log(`   ${item.description}`);
       console.log(`   Matched: ${item.matchedTerms.join(", ")}`);
@@ -137,7 +137,7 @@ program
       console.log("===============================");
       console.log(`Task: ${result.task}\\n`);
       if (result.recommendations.length === 0) {
-        console.log("No registry matches found.");
+        console.log(`Analysis provider: ${result.analysisProvider}`);\n        console.log("No registry matches found.");
         return;
       }
 
