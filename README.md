@@ -2,17 +2,17 @@
 
 > Intelligent CLI and MCP server for discovering, evaluating, and recommending popular MCP servers and AI skills for developer tasks.
 
-OAKSES helps developers find relevant tools for the work they want to do. Recommendations include the reason a registry entry matched the task.
+OAKSES helps developers find relevant tools for the work they want to do. It combines deterministic local discovery with live GitHub signals for ranked evaluation.
 
 ## Current capabilities
 
-- Search a local curated registry of MCP servers and AI skills.
-- Recommend up to three relevant entries for a developer task.
-- Inspect an entry by its stable registry ID.
+- Search a curated local registry of MCP servers and AI skills.
+- Recommend relevant entries using offline keyword matching.
+- Fetch public GitHub repository metadata on demand.
+- Rank candidates using relevance, popularity, maintenance, and documentation/license signals.
+- Flag archived or unlicensed repositories for manual review.
+- Show unknown metadata honestly; no unverified repository is labelled safe.
 - Print machine-readable JSON with `--json`.
-- Run keyword-based discovery without an API key or network connection.
-
-The initial registry is intentionally small. GitHub popularity, maintenance, documentation, and trust signals will be added in later phases. OAKSES does not claim that an entry is safe or actively maintained until those signals are checked.
 
 ## Quick start
 
@@ -24,26 +24,48 @@ cd OAKSES
 npm install
 npm run dev -- search "supabase database"
 npm run dev -- recommend "Build an app with Supabase authentication"
-npm run dev -- info supabase-mcp
+npm run dev -- evaluate "Build an app with Supabase authentication"
 ```
 
-Add `--json` to any command for machine-readable output:
+Add `--json` to commands for machine-readable output:
 
 ```bash
-npm run dev -- recommend "Build a RAG chatbot" --json
+npm run dev -- evaluate "Build a RAG chatbot" --json
 ```
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `oakses search "<query>"` | Search registry entries |
-| `oakses recommend "<task>"` | Get up to three task matches |
+| `oakses search "<query>"` | Search local registry |
+| `oakses recommend "<task>"` | Get keyword-based matches |
+| `oakses evaluate "<task>"` | Rank matches using live GitHub signals |
 | `oakses info "<id>"` | Inspect one registry entry |
-| `oakses metadata "<id>"` | Fetch live GitHub repository metadata |
+| `oakses metadata "<id>"` | Fetch GitHub metadata |
 | Add `--json` | Print JSON output |
 
-When developing locally, use `npm run dev --` before the command.
+During local development, prefix commands with `npm run dev --`.
+
+## Ranking model
+
+| Signal | Weight | Method |
+| --- | ---: | --- |
+| Task relevance | 40% | Registry match score, normalized against the strongest match |
+| Popularity | 25% | Log-scaled GitHub stars (80% of this component) and forks (20%) |
+| Maintenance | 20% | Last-push recency bands: 30, 90, 180, 365, and 730 days |
+| Documentation/license | 15% | Verified license presence; missing license is penalized |
+
+Popularity is logarithmically scaled so very large repositories do not dominate. The existing stars/month field is a lifetime average, not recent growth, and is not used as a growth signal.
+
+### Trust handling
+
+- Archived repositories are flagged for review and sorted after active candidates.
+- Missing recognized license is flagged for manual review.
+- Unavailable GitHub metadata remains Unknown; it is not converted to zero.
+- Security status is always shown as **Not scanned** in this phase. No custom scanner is implemented.
+- A missing license is a warning, not proof of maliciousness or an automatic exclusion.
+
+The documentation score currently uses license presence only. README quality and security-policy availability are not yet collected and are not guessed.
 
 ## Project structure
 
@@ -52,41 +74,26 @@ src/
   cli.ts
   index.ts
   commands/
-    info.ts
-    metadata.ts
-    recommend.ts
-    search.ts
   github/
-    repository.ts
-    types.ts
+  ranking/
   registry/
-    entries.ts
-    search.ts
-    types.ts
 tests/
-  recommend.test.ts
 ```
 
-## GitHub metadata\n\nThe `metadata` command fetches live public repository data from the GitHub REST API. It reports stars, forks, open issues, last push, license, archive status, and a lifetime-average stars/month estimate. This estimate is not recent growth and should not be treated as a popularity trend. Unavailable license metadata is shown as Unknown. Requests use the unauthenticated public API, so GitHub rate limits apply.\n\n## Discovery design
+## Development
 
-The seed registry is curated and stores repository links, categories, and search tags. Keyword matching is deterministic and works offline. Popularity and maintenance scores are deliberately not hardcoded; a later phase will retrieve repository metadata from GitHub.
-
-## Development scripts
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev -- <command>` | Run the CLI in development |
-| `npm run build` | Compile TypeScript |
-| `npm test` | Run automated tests |
+```bash
+npm run build
+npm test
+```
 
 ## Roadmap
 
 - [x] CLI foundation
 - [x] Curated MCP server and AI skill registry
-- [x] Offline keyword search and recommendation
-- [x] Search and info commands
-- [x] GitHub metadata collection (on-demand public API lookup)
-- [ ] Relevance, popularity, maintenance, and trust scoring
+- [x] Offline keyword discovery
+- [x] GitHub metadata collection
+- [x] Relevance, popularity, maintenance, and trust scoring
 - [ ] Groq task analysis and offline fallback
 - [ ] Safe Claude Code configuration generator and installer
 - [ ] MCP server interface
@@ -94,7 +101,7 @@ The seed registry is curated and stores repository links, categories, and search
 
 ## Contributing
 
-Contributions and thoughtful suggestions are welcome. Contribution guidelines will be added as the project matures.
+Contributions and thoughtful suggestions are welcome.
 
 ## License
 
