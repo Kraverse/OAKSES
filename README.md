@@ -53,8 +53,12 @@ src/
   index.ts
   commands/
     info.ts
+    metadata.ts
     recommend.ts
     search.ts
+  github/
+    repository.ts
+    types.ts
   registry/
     entries.ts
     search.ts
