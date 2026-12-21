@@ -43,9 +43,8 @@ npm run dev -- evaluate "Build a RAG chatbot" --json
 | `oakses evaluate "<task>"` | Rank matches using live GitHub signals |
 | `oakses info "<id>"` | Inspect one registry entry |
 | `oakses metadata "<id>"` | Fetch GitHub metadata |
-| `oakses install "<id>" --dry-run` | Preview Claude Code config changes |
-| `oakses-mcp` | Start the local MCP server |
 | `oakses install "<id>" --dry-run` | Preview safe Claude Code config changes |
+| `oakses install "<id>"` | Confirm and add supported server |
 | `oakses-mcp` | Start the local MCP server |
 | Add `--json` | Print JSON output |
 
