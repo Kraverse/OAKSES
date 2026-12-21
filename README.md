@@ -12,7 +12,8 @@ OAKSES helps developers find relevant tools for the work they want to do. It com
 - Rank candidates using relevance, popularity, maintenance, and documentation/license signals.
 - Flag archived or unlicensed repositories for manual review.
 - Show unknown metadata honestly; no unverified repository is labelled safe.
-- Analyze developer tasks with Groq when configured, with deterministic offline fallback.\n- Print machine-readable JSON with `--json`.
+- Analyze developer tasks with Groq when configured, with deterministic offline fallback.
+- Print machine-readable JSON with `--json`.
 
 ## Quick start
 
@@ -59,7 +60,8 @@ $env:GROQ_API_KEY = "your-key"
 $env:GROQ_MODEL = "llama-3.3-70b-versatile" # optional
 npm run dev -- evaluate "Build a RAG chatbot with Supabase"
 ```
-\n## Ranking model
+
+## Ranking model
 
 | Signal | Weight | Method |
 | --- | ---: | --- |
@@ -108,7 +110,7 @@ npm test
 - [x] GitHub metadata collection
 - [x] Relevance, popularity, maintenance, and trust scoring
 - [x] Groq task analysis and offline fallback
-- [ ] Safe Claude Code configuration generator and installer
+- [x] Safe Claude Code configuration generator and installer
 - [ ] MCP server interface
 - [ ] Benchmark, documentation, and npm release
 
@@ -119,3 +121,24 @@ Contributions and thoughtful suggestions are welcome.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Claude Code installation
+
+Only registry entries with an explicit, maintained launch configuration can be installed. Skills and unsupported MCP servers are never guessed or installed.
+
+Preview a project-level config change:
+
+```bash
+npm run dev -- install context7 --dry-run
+```
+
+Install after reviewing the preview (interactive confirmation):
+
+```bash
+npm run dev -- install context7
+```
+
+Use `--scope user` for the user-level config (`~/.claude.json`); project scope writes `.mcp.json` in the current directory. Existing settings and MCP servers are preserved. Name collisions and invalid JSON are refused. Existing files are backed up before an atomic replacement. `--yes` skips the interactive prompt and should be used only when the change is already reviewed.
+
+Currently supported launch configurations: Context7 and Playwright MCP. Other entries require manual setup. OAKSES does not install packages, run repository code, collect credentials, or install skills.
