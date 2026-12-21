@@ -8,3 +8,7 @@ export type { RegistryEntry, RegistryKind, RegistryMatch } from "./registry/type
 
 export { fetchRepositoryMetadata, parseGitHubRepositoryUrl, calculateStarsPerMonth } from "./github/repository.js";
 export type { GitHubRepositoryMetadata } from "./github/types.js";
+export { runEvaluation } from "./commands/evaluate.js";
+export type { EvaluationResult } from "./commands/evaluate.js";
+export { assessTrust, scoreMaintenance, scoreMatch, scorePopularity } from "./ranking/scoring.js";
+export type { RankedMatch, TrustAssessment } from "./ranking/scoring.js";
