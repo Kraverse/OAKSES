@@ -1,4 +1,5 @@
 import { performance } from "node:perf_hooks";
+import { fileURLToPath } from "node:url";
 import { benchmarkCases } from "./cases.js";
 import { searchRegistry } from "../src/registry/search.js";
 
@@ -39,5 +40,5 @@ export function runBenchmark() {
   return { metrics: calculateMetrics(ranks, latencies), details };
 }
 
-const result = runBenchmark();
-console.log(JSON.stringify(result, null, 2));
+const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isDirectRun) console.log(JSON.stringify(runBenchmark(), null, 2));
