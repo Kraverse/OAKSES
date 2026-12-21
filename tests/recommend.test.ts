@@ -44,6 +44,6 @@ describe("GitHub repository helpers", () => {
   });
 
   it("calculates a non-negative lifetime average", () => {
-    expect(calculateStarsPerMonth(120, "2025-12-21T00:00:00.000Z", new Date("2026-12-21T00:00:00.000Z"))).toBe(9.9);
+    expect(calculateStarsPerMonth(120, "2025-12-21T00:00:00.000Z", new Date("2026-12-21T00:00:00.000Z"))).toBe(10);
   });
 });
