@@ -18,9 +18,8 @@ program.command("recommend").description("Recommend tools for a developer task."
     const result = runRecommendation(task);
     if (options.json) { console.log(JSON.stringify(result, null, 2)); return; }
     console.log("\nOAKSES — Recommendations\n========================");
-    console.log(`Task: ${result.task}\nAnalysis provider: ${result.analysisProvider}`);
-    console.log(`Categories: ${result.analysis.categories.join(", ") || "None"}`);
-    console.log(`Keywords: ${result.analysis.keywords.join(", ")}\n`);
+    console.log(`Task: ${result.task}`);
+    console.log(`Categories: ${result.categories.join(", ") || "None"}\n`);
     if (!result.recommendations.length) { console.log("No registry matches found."); return; }
     for (const [index, item] of result.recommendations.entries()) {
       console.log(`${index + 1}. ${item.name} [${item.kind}]\n   ${item.description}\n   Matched: ${item.matchedTerms.join(", ")}\n   Repository: ${item.repository}\n`);
