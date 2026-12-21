@@ -12,7 +12,7 @@ OAKSES helps developers find relevant tools for the work they want to do. It com
 - Rank candidates using relevance, popularity, maintenance, and documentation/license signals.
 - Flag archived or unlicensed repositories for manual review.
 - Show unknown metadata honestly; no unverified repository is labelled safe.
-- Print machine-readable JSON with `--json`.
+- Analyze developer tasks with Groq when configured, with deterministic offline fallback.\n- Print machine-readable JSON with `--json`.
 
 ## Quick start
 
@@ -46,7 +46,20 @@ npm run dev -- evaluate "Build a RAG chatbot" --json
 
 During local development, prefix commands with `npm run dev --`.
 
-## Ranking model
+
+
+## Task analysis
+
+The `evaluate` command extracts a task summary, categories, keywords, and requirements before searching the registry. Set `GROQ_API_KEY` to enable Groq analysis. `GROQ_MODEL` optionally overrides the model (default: `llama-3.3-70b-versatile`). If the key is missing, the API is unavailable, or the response is invalid, OAKSES automatically uses its local keyword analyzer. The key is read from the environment and is never written to the registry or configuration files.
+
+PowerShell example:
+
+```powershell
+$env:GROQ_API_KEY = "your-key"
+$env:GROQ_MODEL = "llama-3.3-70b-versatile" # optional
+npm run dev -- evaluate "Build a RAG chatbot with Supabase"
+```
+\n## Ranking model
 
 | Signal | Weight | Method |
 | --- | ---: | --- |
@@ -94,7 +107,7 @@ npm test
 - [x] Offline keyword discovery
 - [x] GitHub metadata collection
 - [x] Relevance, popularity, maintenance, and trust scoring
-- [ ] Groq task analysis and offline fallback
+- [x] Groq task analysis and offline fallback
 - [ ] Safe Claude Code configuration generator and installer
 - [ ] MCP server interface
 - [ ] Benchmark, documentation, and npm release
