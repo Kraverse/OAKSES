@@ -102,7 +102,7 @@ program
       }
 
       const data = result.github;
-      console.log(`\\n${result.entry.name} — GitHub metadata`);
+      console.log(`\n${result.entry.name} — GitHub metadata`);
       console.log("=".repeat(result.entry.name.length + 21));
       console.log(`Repository: ${data.fullName}`);
       console.log(`Stars: ${data.stars.toLocaleString()}`);
